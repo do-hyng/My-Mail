@@ -39,13 +39,18 @@ export default function AuthForm({ mode }) {
     else if (!/^[A-Za-z0-9_]{4,32}$/.test(username)) {
       errors.username = '영문, 숫자, 밑줄(_)로 4~32자의 아이디를 입력해 주세요.';
     }
-    if (!password) errors.password = '비밀번호를 입력해 주세요.';
-    else if (isSignup && password.length < 10) errors.password = '비밀번호는 10자 이상 입력해 주세요.';
     if (isSignup) {
       if (!email) errors.email = '비밀번호 찾기용 이메일을 입력해 주세요.';
       else if (!fields.email.validity.valid || !email.split('@')[1]?.includes('.')) {
         errors.email = '이메일 주소를 확인해 주세요.';
       }
+    }
+    if (!password) errors.password = '비밀번호를 입력해 주세요.';
+    else if (isSignup && password.length < 10) errors.password = '비밀번호는 10자 이상 입력해 주세요.';
+    if (isSignup) {
+      const confirmation = fields.passwordConfirm.value;
+      if (!confirmation) errors.passwordConfirm = '비밀번호를 한 번 더 입력해 주세요.';
+      else if (confirmation !== password) errors.passwordConfirm = '비밀번호가 일치하지 않아요.';
     }
     setMessage('');
     setFieldErrors(errors);
@@ -79,6 +84,10 @@ export default function AuthForm({ mode }) {
   function clearError(event) {
     const name = event.target.name;
     if (fieldErrors[name]) setFieldErrors((current) => ({ ...current, [name]: undefined }));
+    if (name === 'password' && fieldErrors.passwordConfirm && event.target.value &&
+        event.currentTarget.elements.passwordConfirm.value === event.target.value) {
+      setFieldErrors((current) => ({ ...current, passwordConfirm: undefined }));
+    }
     if (message) setMessage('');
   }
 
@@ -94,6 +103,17 @@ export default function AuthForm({ mode }) {
           ? <p id="username-error" className="auth-field-error">{fieldErrors.username}</p>
           : isSignup && <p id="username-hint" className="auth-hint">영문·숫자·밑줄(_) 4~32자. 대소문자는 구분하지 않아요.</p>}
       </div>
+      {isSignup && (
+        <div className="auth-control">
+          <label htmlFor="auth-email">이메일</label>
+          <input id="auth-email" name="email" type="email" required autoComplete="email" maxLength={254}
+            autoCapitalize="none" spellCheck={false} placeholder="name@example.com" readOnly={busy}
+            aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? 'email-error' : 'email-hint'} />
+          {fieldErrors.email
+            ? <p id="email-error" className="auth-field-error">{fieldErrors.email}</p>
+            : <p id="email-hint" className="auth-hint">비밀번호를 찾을 때 사용할 이메일이에요.</p>}
+        </div>
+      )}
       <div className="auth-control">
         <label htmlFor="auth-password">비밀번호</label>
         <div className="auth-secret">
@@ -111,11 +131,12 @@ export default function AuthForm({ mode }) {
       </div>
       {isSignup && (
         <div className="auth-control">
-          <label htmlFor="auth-email">비밀번호 찾기용 이메일</label>
-          <input id="auth-email" name="email" type="email" required autoComplete="email" maxLength={254}
-            autoCapitalize="none" spellCheck={false} placeholder="name@example.com" readOnly={busy}
-            aria-invalid={Boolean(fieldErrors.email)} aria-describedby={fieldErrors.email ? 'email-error' : undefined} />
-          {fieldErrors.email && <p id="email-error" className="auth-field-error">{fieldErrors.email}</p>}
+          <label htmlFor="auth-password-confirm">비밀번호 확인</label>
+          <input id="auth-password-confirm" name="passwordConfirm" type="password" required autoComplete="new-password"
+            maxLength={128} readOnly={busy} spellCheck={false} autoCapitalize="none"
+            aria-invalid={Boolean(fieldErrors.passwordConfirm)}
+            aria-describedby={fieldErrors.passwordConfirm ? 'password-confirm-error' : undefined} />
+          {fieldErrors.passwordConfirm && <p id="password-confirm-error" className="auth-field-error">{fieldErrors.passwordConfirm}</p>}
         </div>
       )}
       {message && <p role="alert" className="auth-message">{message}</p>}
