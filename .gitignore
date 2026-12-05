@@ -24,3 +24,4 @@ node_modules/
 .vercel/
 .local/
 coverage/
+__pycache__/
