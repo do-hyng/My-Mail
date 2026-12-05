@@ -1,23 +1,121 @@
 name: Build and test
+
 on:
   pull_request:
     branches: [main]
+    types: [opened, synchronize, reopened, edited]
   push:
     branches: [main]
+  workflow_call:
+    inputs:
+      merge_sha:
+        type: string
+        required: true
+      base_sha:
+        type: string
+        required: true
+      pr_number:
+        type: string
+        required: true
 permissions:
   contents: read
+  pull-requests: read
+
+env:
+  NEXT_TELEMETRY_DISABLED: '1'
+
 jobs:
-  check:
+  repository:
+    name: Repository checks
     runs-on: ubuntu-latest
-    timeout-minutes: 12
-    env:
-      NEXT_TELEMETRY_DISABLED: '1'
+    timeout-minutes: 3
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.merge_sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Read updated PR description
+        if: inputs.pr_number
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ inputs.pr_number }}
+        run: gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '{pull_request:{body:.body}}' > "$RUNNER_TEMP/readme-pr.json"
+      - name: Check repository and PR
+        run: |
+          if [[ -f "$RUNNER_TEMP/readme-pr.json" ]]; then
+            export GITHUB_EVENT_NAME=pull_request GITHUB_EVENT_PATH="$RUNNER_TEMP/readme-pr.json"
+          fi
+          python3 .github/scripts/check_repository.py
+      - run: python3 .github/scripts/sync_readme.py --check
+      - run: python3 -B -m unittest discover -s .github/scripts -p 'test_*.py' -v
+      - name: Check changed lines for whitespace errors
+        env:
+          BASE_SHA: ${{ inputs.base_sha || github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ "$BASE_SHA" =~ ^0+$ ]]; then
+            BASE_SHA="$(git hash-object -t tree /dev/null)"
+          fi
+          git diff --check "$BASE_SHA" HEAD
+
+  server:
+    name: Server tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.merge_sha || github.sha }}
+          persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm test
+      - name: Run server tests
+        env:
+          NODE_OPTIONS: >-
+            --test-reporter=spec --test-reporter-destination=stdout
+            --test-reporter=junit --test-reporter-destination=${{ runner.temp }}/server-tests.xml
+        run: npm test
+      - run: python3 .github/scripts/check_test_report.py "$RUNNER_TEMP/server-tests.xml"
+
+  browser:
+    name: Production build and browser tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.merge_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
       - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - name: Run browser tests
+        env:
+          PLAYWRIGHT_JUNIT_OUTPUT_FILE: ${{ runner.temp }}/browser-tests.xml
+        run: npm run test:e2e -- --reporter=line,junit --forbid-only
+      - run: python3 .github/scripts/check_test_report.py "$RUNNER_TEMP/browser-tests.xml"
+
+  check:
+    name: check
+    if: ${{ always() }}
+    needs: [repository, server, browser]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every job to succeed
+        env:
+          REPOSITORY_RESULT: ${{ needs.repository.result }}
+          SERVER_RESULT: ${{ needs.server.result }}
+          BROWSER_RESULT: ${{ needs.browser.result }}
+        run: |
+          echo "Repository checks = $REPOSITORY_RESULT"
+          echo "Server tests = $SERVER_RESULT"
+          echo "Production build and browser tests = $BROWSER_RESULT"
+          [[ "$REPOSITORY_RESULT" == success && "$SERVER_RESULT" == success && "$BROWSER_RESULT" == success ]]
