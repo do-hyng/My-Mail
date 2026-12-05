@@ -1,0 +1,55 @@
+.home-hero.home-hero-member { display: block; padding: clamp(28px, 3.8vw, 55px) 0; }
+.home-hero-member .hero-copy { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 20px; padding: 0; }
+.home-hero-member .hero-copy h1 { font-size: clamp(32px, 3.6vw, 55px); letter-spacing: -.075em; }
+.home-hero-member .hero-description { grid-column: 1; margin: 0; font-size: .95rem; }
+.home-hero-member .hero-actions { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+.home-hero-member .home-notice { grid-column: 1 / -1; }
+.saved-mail { padding: clamp(30px, 3.3vw, 48px) 0 clamp(44px, 6vw, 84px); scroll-margin-top: 16px; border-top: 1px solid var(--home-line); }
+.saved-mail h2, .saved-mail h3 { margin: 0; letter-spacing: -.055em; }
+.saved-mail h2 { font-size: clamp(25px, 2.5vw, 36px); line-height: 1.3; }
+.saved-intro { margin: 9px 0 26px; font-size: .95rem; color: var(--home-muted); line-height: 1.7; }
+.saved-grid { display: grid; grid-template-columns: minmax(245px, .78fr) minmax(0, 1.6fr); gap: 22px; align-items: start; }
+.saved-grid h3 { font-size: 1.18rem; }
+.saved-form, .saved-list-panel { min-width: 0; padding: clamp(20px, 2vw, 30px); border: 1px solid var(--home-line); border-radius: 10px; }
+.saved-form { background: #ecefe5; }
+.saved-list-panel { background: #fbfaf5; }
+.saved-form label { display: block; margin: 16px 0 6px; font-size: .865rem; font-weight: 650; }
+.saved-form input {
+  display: block; width: 100%; min-height: 45px; padding: 11px 13px; border: 1px solid #a7b3a5;
+  border-radius: 6px; color: var(--home-ink); background: #fffef9; font: inherit; font-size: 1rem;
+}
+.saved-form input::placeholder { color: #657268; }
+.saved-form .save-button { width: 100%; min-height: 44px; margin-top: 18px; border: 0; border-radius: 6px; color: #fff; background: var(--home-ink); font-weight: 650; cursor: pointer; }
+.saved-form .save-button:hover { background: #255a43; }
+.saved-mail button:disabled { opacity: .62; cursor: wait; }
+.saved-error { margin: 10px 0; color: #903c28; font-size: .89rem; line-height: 1.5; overflow-wrap: anywhere; }
+.saved-status { color: var(--home-muted); font-size: .85rem; line-height: 1.5; margin: 14px 0 0; }
+.saved-status:empty { margin: 0; }
+.list-state { margin: 18px 0 0; padding: 18px; border: 1px dashed #bcc6b6; border-radius: 6px; line-height: 1.65; }
+.saved-empty { padding: 32px 18px; text-align: center; }
+.saved-empty strong, .saved-empty span { display: block; }
+.saved-empty strong { font-size: 1rem; }
+.saved-empty span { margin-top: 3px; font-size: .88rem; color: var(--home-muted); }
+.saved-list { padding: 0; margin: 14px 0 0; list-style: none; }
+.saved-entry { display: grid; grid-template-columns: 60px minmax(0,1fr) auto; gap: 14px; align-items: center; padding: 13px 0; border-top: 1px solid var(--home-line); }
+.entry-check { display: grid; justify-items: center; gap: 4px; padding: 3px 0; color: var(--home-muted); cursor: pointer; font-size: .71rem; }
+.entry-check input { width: 19px; height: 19px; margin: 0; accent-color: var(--home-ink); }
+.entry-info { display: grid; gap: 4px; overflow-wrap: anywhere; }
+.entry-info a { font-weight: 700; line-height: 1.6; }
+.entry-info a:hover { text-decoration: underline; }
+.entry-info a span { color: var(--home-muted); font-size: .85em; }
+.entry-info small { color: var(--home-muted); font-size: .78rem; }
+.entry-done .entry-info a { color: var(--home-muted); }
+.saved-text-button { min-height: 36px; padding: 4px 7px; border: 0; border-radius: 4px; font-size: .83rem; font-weight: 650; background: transparent; color: var(--home-ink); cursor: pointer; }
+.saved-text-button:hover { text-decoration: underline; text-underline-offset: 3px; }
+.entry-delete { color: #91462f; }
+.entry-confirm { grid-column: 2 / -1; justify-self: end; display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+.entry-confirm span { color: var(--home-muted); font-size: .81rem; }
+.load-more { display: block; margin: 12px auto 0; padding: 7px 20px; border: 1px solid #9baf9d; }
+@media (max-width: 750px) {
+  .saved-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .home-hero-member .hero-copy { display: block; }
+  .home-hero-member .hero-description { margin-top: 9px; }
+  .home-hero-member .hero-actions { margin-top: 16px; }
+  .saved-entry { grid-template-columns: 45px minmax(0,1fr) auto; gap: 9px; }
+}
