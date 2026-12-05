@@ -6,6 +6,7 @@ on:
     types: [completed]
 
 permissions: {}
+cache-mode: read
 
 concurrency:
   group: readme-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}

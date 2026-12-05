@@ -14,7 +14,7 @@ def github(*args, payload=None):
     data = json.dumps(payload).encode() if payload is not None else None
     cmd = ["gh", "api", *args]
     if data is not None:
-        cmd.extend(["--input", "-"])
+        cmd.extend(["--method", "POST", "--input", "-"])
     return json.loads(subprocess.check_output(cmd, input=data))
 
 
@@ -49,11 +49,15 @@ def run():
         if git(candidate, "rev-parse", f"HEAD:{path}") != git(".", "rev-parse", f"HEAD:{path}"):
             print("The PR changes the generator or CI. Use python3 .github/scripts/sync_readme.py in the PR.")
             return
-    subprocess.run([sys.executable, "-I", ".github/scripts/sync_readme.py", "--root", str(candidate)], check=True)
-    readme = (candidate / "README.md").read_bytes()
-    if readme == git(candidate, "show", "HEAD:README.md"):
+    generator = [sys.executable, "-I", ".github/scripts/sync_readme.py", "--root", str(candidate)]
+    result = subprocess.run([*generator, "--check"])
+    if result.returncode == 0:
         print("README is current.")
         return
+    if result.returncode != 1:
+        result.check_returncode()
+    subprocess.run(generator, check=True)
+    readme = (candidate / "README.md").read_bytes()
 
     # createCommitOnBranch rejects stale heads atomically and changes only the
     # named README blob, even if a developer pushes between the API calls.
