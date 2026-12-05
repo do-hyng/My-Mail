@@ -18,7 +18,7 @@ export default function AuthPage({ mode }) {
           <div className="auth-illustration" aria-hidden="true">
             <div className="auth-postcard">
               <span className="auth-edge" />
-              <span className="auth-stamp"><img src="/mm.svg" alt="" /></span>
+              <span className="auth-stamp"><img src="/mm.png" alt="" /></span>
               <span className="auth-inkring" />
               <span className="auth-inklines" />
               <span className="auth-script">My Mail</span>
