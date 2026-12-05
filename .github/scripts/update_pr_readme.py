@@ -85,11 +85,23 @@ def run():
             print("A different revision is now at the head of this PR.")
             return
 
-    # Wait for GitHub's actual merge candidate, and verify both parents before
-    # sending it to the read-only CI jobs. Never claim checks for an older merge.
+    publish_merge_candidate(repo_url, pr["number"], source, created)
+
+
+def publish_merge_candidate(repo_url, number, source, created):
+    print(f"Waiting for PR #{number} to expose its merge candidate for {created}.")
     for _ in range(20):
-        pr = github(f"{repo_url}/pulls/{pr['number']}")
-        if pr["state"] != "open" or pr["base"]["ref"] != "main" or pr["head"]["sha"] != created:
+        pr = github(f"{repo_url}/pulls/{number}")
+        if pr["state"] != "open" or pr["base"]["ref"] != "main":
+            print("The PR was closed or retargeted.")
+            return
+        head = pr["head"]["sha"]
+        # The pull-request endpoint can briefly lag behind createCommitOnBranch.
+        if head == source:
+            time.sleep(2)
+            continue
+        if head != created:
+            print(f"A different commit is at the head of PR #{number}.")
             return
         if pr["mergeable"] is False:
             sys.exit("Resolve the PR's merge conflicts to run the checks.")
@@ -99,7 +111,8 @@ def run():
             base = pr["base"]["sha"]
             if [p["sha"] for p in parents] == [base, created]:
                 with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as outputs:
-                    print(f"head_sha={created}\nmerge_sha={merge}\nbase_sha={base}\npr_number={pr['number']}", file=outputs)
+                    print(f"head_sha={created}\nmerge_sha={merge}\nbase_sha={base}\npr_number={number}", file=outputs)
+                print(f"Queued validation of merge candidate {merge}.")
                 return
         time.sleep(2)
     sys.exit("GitHub did not supply a matching merge candidate yet. Re-run this workflow.")
