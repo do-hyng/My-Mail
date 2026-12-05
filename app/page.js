@@ -35,7 +35,7 @@ function EnvelopeArt() {
         <div className="envelope-stripe" />
       </div>
       <div className="art-postmark">
-        <span className="postmark-circle">MM</span>
+        <span className="postmark-circle"><img src="/mm.svg" alt="" /></span>
         <div className="postmark-lines"><i /><i /><i /></div>
       </div>
     </div>
