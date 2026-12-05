@@ -1,8 +1,8 @@
-# MM
+# My Mail (MM)
 
 여러 메일 계정을 한곳에서 관리
 
-**MM (My Mail)**은 개인 개발 프로젝트입니다.
+**My Mail (MM)**은 개인 개발 프로젝트입니다. GitHub 저장소 이름은 `My-Mail`입니다.
 
 Gmail, 네이버, 카카오메일 등 여러 서비스의 메일을 모아 보고, 같은 서비스의 계정을 여러 개 연결해 계정별로도 확인하는 것을 목표로 합니다.
 
@@ -20,8 +20,8 @@ Git 저장소와 개인 개발용 작업 규칙을 준비한 단계입니다. �
 ## 저장소 받기
 
 ```bash
-git clone https://github.com/do-hyng/MM.git
-cd MM
+git clone https://github.com/do-hyng/My-Mail.git
+cd My-Mail
 ```
 
 애플리케이션 실행 방법은 기술 스택을 정하고 실행 코드를 추가한 뒤 안내합니다.
