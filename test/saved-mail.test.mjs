@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { after, before, test } from 'node:test';
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import { POST as signup } from '../app/api/auth/signup/route.js';
+import { POST as login } from '../app/api/auth/login/route.js';
+import { POST as logout } from '../app/api/auth/logout/route.js';
 import { GET, POST } from '../app/api/saved-mail/route.js';
 import { PATCH, DELETE } from '../app/api/saved-mail/[id]/route.js';
 import { closeAuthDb, getAuthDb } from '../lib/mongodb.js';
@@ -25,17 +27,18 @@ function routeParams(id) {
   return { params: Promise.resolve({ id }) };
 }
 
-async function signUp(email) {
-  const response = await signup(req('POST', '', { email, password: 'fixture-password' }, '/api/auth/signup'));
+async function signUp(username, email) {
+  const response = await signup(req('POST', '', { username, email, password: 'fixture-password' }, '/api/auth/signup'));
   assert.equal(response.status, 201);
+  assert.deepEqual(await response.json(), { user: { username } });
   return response.headers.get('set-cookie').split(';')[0];
 }
 
 before(async () => {
   mongod = await MongoMemoryServer.create();
   process.env.MONGODB_URI = mongod.getUri();
-  owner = await signUp('owner@example.test');
-  other = await signUp('other@example.test');
+  owner = await signUp('owner_user', 'recovery-one@example.test');
+  other = await signUp('other_user', 'recovery-two@example.test');
 });
 
 after(async () => {
@@ -58,6 +61,14 @@ test('only the owner can list, complete, reopen and delete a saved mail link', a
   const list = (user) => GET(req('GET', user)).then((response) => response.json());
   assert.deepEqual((await list(owner)).items, [item]);
   assert.deepEqual((await list(other)).items, []);
+  const signedOut = await logout(req('POST', owner, undefined, '/api/auth/logout'));
+  assert.equal(signedOut.status, 200);
+  assert.equal((await GET(req('GET', owner))).status, 401);
+  const signedIn = await login(req('POST', '', { username: ' Owner_User ', password: 'fixture-password' }, '/api/auth/login'));
+  assert.equal(signedIn.status, 200);
+  assert.deepEqual(await signedIn.json(), { user: { username: 'owner_user' } });
+  owner = signedIn.headers.get('set-cookie').split(';')[0];
+  assert.deepEqual((await list(owner)).items, [item]);
 
   const outsider = await PATCH(req('PATCH', other, { done: true }), params);
   const missing = await PATCH(req('PATCH', other, { done: true }), routeParams('123456789012345678901234'));
@@ -100,7 +111,7 @@ test('mutations require a session, same-origin requests, bounded fields and plai
 
 test('a cursor resumes in stable newest-first order when timestamps match', async () => {
   const db = await getAuthDb();
-  const user = await db.collection('users').findOne({ email: 'owner@example.test' });
+  const user = await db.collection('users').findOne({ username: 'owner_user' });
   const createdAt = new Date();
   const records = Array.from({ length: 52 }, (_, index) => ({
     title: 'item ' + index, url, done: false, ownerId: user._id, createdAt,

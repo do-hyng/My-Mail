@@ -1,0 +1,96 @@
+name: Update PR README
+
+on:
+  workflow_run:
+    workflows: [Build and test]
+    types: [completed]
+
+permissions: {}
+cache-mode: read
+
+concurrency:
+  group: readme-${{ github.event.workflow_run.head_repository.id }}-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.id == github.event.repository.id &&
+      github.event.workflow_run.head_branch != 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: read
+    outputs:
+      head_sha: ${{ steps.readme.outputs.head_sha }}
+      merge_sha: ${{ steps.readme.outputs.merge_sha }}
+      base_sha: ${{ steps.readme.outputs.base_sha }}
+      pr_number: ${{ steps.readme.outputs.pr_number }}
+    steps:
+      # The generator, workflow and GitHub API client come from the trusted branch.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      # Only read these PR files as data. Never run the PR's workflow or scripts here.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          path: candidate
+          sparse-checkout: |
+            /README.md
+            /package.json
+            /app/
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+      - id: readme
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I .github/scripts/update_pr_readme.py
+
+  validate:
+    name: Recheck README revision
+    needs: update
+    if: needs.update.outputs.merge_sha != ''
+    permissions:
+      contents: read
+      pull-requests: read
+    uses: ./.github/workflows/ci.yml
+    with:
+      merge_sha: ${{ needs.update.outputs.merge_sha }}
+      base_sha: ${{ needs.update.outputs.base_sha }}
+      pr_number: ${{ needs.update.outputs.pr_number }}
+
+  record:
+    name: Record README revision result
+    if: always() && needs.update.outputs.merge_sha != ''
+    needs: [update, validate]
+    permissions:
+      checks: write
+      pull-requests: read
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      # Fresh runner. This job never checks out the project or executes its code.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ needs.update.outputs.pr_number }}
+          HEAD_SHA: ${{ needs.update.outputs.head_sha }}
+          MERGE_SHA: ${{ needs.update.outputs.merge_sha }}
+          BASE_SHA: ${{ needs.update.outputs.base_sha }}
+          VALIDATION: ${{ needs.validate.result }}
+        run: |
+          live="$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '[.state,.head.sha,.base.sha,.merge_commit_sha] | join(" ")')"
+          if [[ "$live" != "open $HEAD_SHA $BASE_SHA $MERGE_SHA" ]]; then
+            echo 'The PR has moved since validation. Leaving its newer revision to its own checks.'
+            exit 0
+          fi
+          conclusion=failure
+          if [[ "$VALIDATION" == success ]]; then conclusion=success; fi
+          for sha in "$HEAD_SHA" "$MERGE_SHA"; do
+            gh api --method POST "repos/$GITHUB_REPOSITORY/check-runs" -f name=check \
+              -f "head_sha=$sha" -f status=completed -f "conclusion=$conclusion" \
+              -f "details_url=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --silent
+          done

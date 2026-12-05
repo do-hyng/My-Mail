@@ -35,7 +35,7 @@ function EnvelopeArt() {
         <div className="envelope-stripe" />
       </div>
       <div className="art-postmark">
-        <span className="postmark-circle">MM</span>
+        <span className="postmark-circle"><img src="/mm.png" alt="" /></span>
         <div className="postmark-lines"><i /><i /><i /></div>
       </div>
     </div>
@@ -118,7 +118,7 @@ export default function Home() {
           <div className="hero-copy">
             <h1 id="hero-title">{user ? <>나의 메일 홈<span>.</span></> : <>흩어진 메일을<br />한곳에<span>.</span></>}</h1>
             <p className="hero-description">
-              {user ? <><strong>{user.email}</strong> 계정으로 로그인했어요.</> :
+              {user ? <><strong>{user.username}</strong> 계정으로 로그인했어요.</> :
                 <>Gmail, 네이버, 카카오메일까지.<br />다시 볼 메일의 링크를 나만의 보관함에 모아 두세요.</>}
             </p>
             <div className="hero-actions">
@@ -134,7 +134,7 @@ export default function Home() {
           {!user && <EnvelopeArt />}
         </section>
 
-        {user ? <SavedMail key={user.email} onSessionExpired={sessionExpired} /> :
+        {user ? <SavedMail key={user.username} onSessionExpired={sessionExpired} /> :
           <section className="home-service" id="service" aria-labelledby="service-title">
           <div className="service-heading">
             <h2 id="service-title">내 메일 보관함 사용법</h2>

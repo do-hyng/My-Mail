@@ -18,7 +18,7 @@ export default function AuthPage({ mode }) {
           <div className="auth-illustration" aria-hidden="true">
             <div className="auth-postcard">
               <span className="auth-edge" />
-              <span className="auth-stamp">M</span>
+              <span className="auth-stamp"><img src="/mm.png" alt="" /></span>
               <span className="auth-inkring" />
               <span className="auth-inklines" />
               <span className="auth-script">My Mail</span>
@@ -28,7 +28,7 @@ export default function AuthPage({ mode }) {
           </div>
           <div className="auth-form-panel">
             <h1>{isSignup ? '회원가입' : '로그인'}</h1>
-            <p className="auth-lead">{isSignup ? 'My Mail에서 사용할 계정을 만들어 주세요.' : 'My Mail에 가입한 이메일을 입력해 주세요.'}</p>
+            <p className="auth-lead">{isSignup ? 'My Mail에서 사용할 계정을 만들어 주세요.' : 'My Mail 아이디와 비밀번호를 입력해 주세요.'}</p>
             <AuthForm key={mode} mode={mode} />
             <p className="auth-switch">
               {isSignup ? '이미 계정이 있나요?' : '처음 방문하셨나요?'}

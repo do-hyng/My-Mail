@@ -10,13 +10,11 @@
 .saved-intro { margin: 9px 0 26px; font-size: .95rem; color: var(--home-muted); line-height: 1.7; }
 .saved-grid { display: grid; grid-template-columns: minmax(245px, .78fr) minmax(0, 1.6fr); gap: 22px; align-items: start; }
 .saved-grid h3 { font-size: 1.18rem; }
-.saved-form, .saved-list-panel { min-width: 0; padding: clamp(20px, 2vw, 30px); border: 1px solid var(--home-line); border-radius: 10px; }
-.saved-form { background: #ecefe5; }
-.saved-list-panel { background: #fbfaf5; }
+.saved-form, .saved-list-panel { min-width: 0; padding: clamp(20px, 2vw, 30px); border: 1px solid var(--home-line); border-radius: 10px; background: var(--surface); }
 .saved-form label { display: block; margin: 16px 0 6px; font-size: .865rem; font-weight: 650; }
 .saved-form input {
   display: block; width: 100%; min-height: 45px; padding: 11px 13px; border: 1px solid #a7b3a5;
-  border-radius: 6px; color: var(--home-ink); background: #fffef9; font: inherit; font-size: 1rem;
+  border-radius: 6px; color: var(--home-ink); background: var(--surface); font: inherit; font-size: 1rem;
 }
 .saved-form input::placeholder { color: #657268; }
 .saved-form .save-button { width: 100%; min-height: 44px; margin-top: 18px; border: 0; border-radius: 6px; color: #fff; background: var(--home-ink); font-weight: 650; cursor: pointer; }
