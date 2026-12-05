@@ -18,4 +18,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 ## README updates for pull requests
 
-For every pull request, compare its changes to the current README. When the change affects a documented feature, user flow, configuration, setup, or verification command, update the relevant passage in that pull request. Run `python .github/scripts/sync_readme.py --root .` to refresh the managed route and command list. Leave the README alone when its content is already accurate. Record the work and actual verification in the pull request.
+For every pull request, compare its changes to the current README. When the change affects a documented feature, user flow, configuration, setup, or verification command, update the relevant passage in that pull request. Run `npm run readme:sync` to refresh the managed route and command list. Leave the README alone when its content is already accurate. Record the work and actual verification in the pull request.

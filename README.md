@@ -59,6 +59,8 @@ npm run test:e2e
 
 ## 화면과 명령
 
+페이지나 npm 명령을 바꾸면 PR에서 아래 목록이 자동으로 갱신됩니다. 로컬에서는 `npm run readme:sync`로 미리 확인할 수 있습니다.
+
 <!-- mm:usage:start -->
 
 **화면 경로**
