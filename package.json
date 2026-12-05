@@ -5,9 +5,9 @@
   "type": "module",
   "engines": { "node": ">=24.0.0 <25" },
   "scripts": {
-    "dev": "next dev",
+    "dev": "next dev -H 127.0.0.1 -p 3180",
     "build": "next build",
-    "start": "next start",
+    "start": "next start -H 127.0.0.1 -p 3180",
     "test": "node --test",
     "db:init": "node --env-file-if-exists=.env.local scripts/init-db.mjs"
   },
