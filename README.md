@@ -59,6 +59,8 @@ npm run test:e2e
 
 ## 화면과 명령
 
+페이지나 npm 명령을 바꾸면 PR에서 아래 목록이 자동으로 갱신됩니다. 로컬에서는 `npm run readme:sync`로 미리 확인할 수 있습니다.
+
 <!-- mm:usage:start -->
 
 **화면 경로**
@@ -72,6 +74,7 @@ npm run test:e2e
 | `npm run build` | 프로덕션 빌드 |
 | `npm run db:init` | MongoDB 컬렉션과 인덱스 준비 |
 | `npm run dev` | 로컬 개발 서버 시작 |
+| `npm run readme:sync` | 프로젝트 스크립트 |
 | `npm start` | 빌드한 앱 실행 |
 | `npm test` | 서버 및 DB 초기화 테스트 |
 | `npm run test:e2e` | 브라우저 테스트 |

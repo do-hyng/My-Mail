@@ -12,6 +12,7 @@
     "start": "next start -H 127.0.0.1 -p 3180",
     "test": "node --test",
     "test:e2e": "playwright test",
+    "readme:sync": "python .github/scripts/sync_readme.py --root .",
     "db:init": "node --env-file-if-exists=.env.local scripts/init-db.mjs"
   },
   "dependencies": {
