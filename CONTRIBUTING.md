@@ -55,4 +55,4 @@ git push -u origin feat/mail-connect
 
 ## 자동 검사
 
-현재 애플리케이션 코드와 기술 스택이 없으므로 빌드·테스트 워크플로를 만들지 않았습니다. 실행 코드가 생기면 `.github/workflows/ci.yml`에 실제 빌드 검사를 추가하고, 테스트가 생기면 함께 실행하도록 구성합니다.
+PR에서 `npm test`와 `npm run build`를 실행해 확인합니다. [GitHub Actions 워크플로](.github/workflows/ci.yml)는 Node.js 24에서 같은 명령을 실행합니다. 인증 테스트에는 임시 MongoDB를 사용합니다.

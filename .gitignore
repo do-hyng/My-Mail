@@ -19,4 +19,8 @@
 Thumbs.db
 Desktop.ini
 
-# Add dependency and build directories after choosing the application stack.
+node_modules/
+.next/
+.vercel/
+.local/
+coverage/
