@@ -83,6 +83,6 @@ npm run test:e2e
 
 ## 작업 방식
 
-최신 `main`에서 작업 브랜치를 만들고, 변경 내용과 검증 결과를 PR에 기록합니다. 직접 확인한 뒤 `Squash and merge`로 병합합니다. 자세한 명령과 규칙은 [CONTRIBUTING.md](CONTRIBUTING.md)를 참고하세요.
+최신 `main`에서 작업 브랜치를 만들고, 변경 내용과 검증 결과를 PR에 기록합니다. 직접 확인한 뒤 `Squash and merge`로 병합합니다. Codex가 함께 작성한 변경은 최종 커밋에 공동 작성자로 표시합니다. [작업 규칙](CONTRIBUTING.md)
 
 GitHub Actions는 `main` 대상 PR과 `main`에 들어온 커밋에서 저장소 문서, 서버 테스트, 프로덕션 빌드와 브라우저 테스트를 검사합니다. 세 작업이 모두 성공해야 필수 검사 `check`가 통과합니다. 운영 배포는 별도로 진행합니다.

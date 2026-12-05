@@ -33,6 +33,12 @@ git push -u origin feat/mail-connect
 
 커밋 메시지는 `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:` 등 변경 목적과 짧은 설명으로 작성합니다.
 
+Codex가 함께 작성한 변경은 해당 커밋 메시지 끝에 빈 줄을 두고 다음 줄을 추가합니다. `Squash and merge`를 할 때도 최종 커밋 메시지 끝에 이 줄이 있는지 확인합니다.
+
+```text
+Co-authored-by: Codex <codex@openai.com>
+```
+
 ## PR과 병합
 
 1. 작업 브랜치에서 `main`으로 PR을 엽니다.
