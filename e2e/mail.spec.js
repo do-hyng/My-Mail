@@ -16,6 +16,25 @@ async function register(page, baseURL) {
   return account;
 }
 
+async function openMailboxNav(page) {
+  await expect(page.getByRole('heading', { name: '메일 목록', exact: true })).toBeVisible();
+  const toggle = page.getByRole('button', { name: /^메일함 선택/ });
+  if (await toggle.isVisible()) {
+    await toggle.click();
+    await expect(toggle).toHaveAttribute('aria-expanded', 'true');
+  }
+}
+
+async function openSavedLinks(page) {
+  await openMailboxNav(page);
+  await page.getByRole('button', { name: '저장한 링크', exact: true }).click();
+  await expect(page.getByRole('heading', { name: '내 메일 보관함', exact: true })).toBeVisible();
+}
+
+function accountTree(page, provider) {
+  return page.locator('.mailbox-account').filter({ has: page.getByRole('button', { name: provider + ' 예시' }) });
+}
+
 test('회원가입은 네 칸을 순서대로 표시하고 확인 비밀번호가 일치할 때만 가입한다', async ({ page }) => {
   const account = newAccount();
   const sent = [];
@@ -46,8 +65,47 @@ test('회원가입은 네 칸을 순서대로 표시하고 확인 비밀번호�
 
   await confirm.fill(account.password);
   await submit.click();
-  await expect(page.getByRole('heading', { name: '내 메일 보관함', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '메일 목록', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '받은메일함', exact: true })).toBeVisible();
   expect(sent).toEqual([account]);
+});
+
+test('가입 후 메일 목록은 계정별 메일함 트리와 선택한 메일함의 예시 메일을 보여 준다', async ({ page, baseURL }) => {
+  await register(page, baseURL);
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: '메일 목록', exact: true })).toBeVisible();
+  await expect(page.getByText('지금 보이는 계정과 메일은 화면 구성을 보여 주는 예시예요.')).toBeVisible();
+  const pane = page.locator('.mail-pane');
+  await expect(pane.getByRole('heading', { name: '받은메일함', exact: true })).toBeVisible();
+  await expect(pane.getByText('example@gmail.com')).toBeVisible();
+  await expect(pane.getByText('토요일 모임 장소 정리했어요', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  await openMailboxNav(page);
+  for (const provider of ['Gmail', '네이버', '카카오']) {
+    await expect(accountTree(page, provider).locator('.mailbox-folders button'))
+      .toHaveText([/^전체메일/, /^받은메일함/, /^보낸메일함/, /^내게쓴메일함/, /^임시보관함/, /^스팸메일함/, /^휴지통/]);
+  }
+  const naver = accountTree(page, '네이버');
+  await naver.getByRole('button', { name: '내게쓴메일함', exact: true }).click();
+  await expect(pane.getByRole('heading', { name: '내게쓴메일함', exact: true })).toBeVisible();
+  await expect(pane.getByText('example@naver.com')).toBeVisible();
+  await expect(pane.getByText('12월 가계부 메모', { exact: true })).toBeVisible();
+  await expect(pane.getByText('토요일 모임 장소 정리했어요', { exact: true })).toHaveCount(0);
+
+  // On narrow screens choosing a folder closes the folder list, so reopen it before checking the tree.
+  await openMailboxNav(page);
+  await expect(naver.getByRole('button', { name: '내게쓴메일함', exact: true })).toHaveAttribute('aria-current', 'true');
+  await expect(page.locator('.mailbox-folders [aria-current]')).toHaveCount(1);
+  const kakao = accountTree(page, '카카오');
+  await kakao.getByRole('button', { name: '임시보관함', exact: true }).click();
+  await expect(pane.getByText('이 메일함에 메일이 없어요.')).toBeVisible();
+
+  await openMailboxNav(page);
+  const gmailToggle = page.getByRole('button', { name: /Gmail 예시/ });
+  await gmailToggle.click();
+  await expect(gmailToggle).toHaveAttribute('aria-expanded', 'false');
+  await expect(accountTree(page, 'Gmail').locator('.mailbox-folders')).toBeHidden();
 });
 
 test('로그아웃 후 아이디·비밀번호로 다시 로그인하면 새로고침해도 세션이 유지된다', async ({ page, baseURL }) => {
@@ -66,7 +124,7 @@ test('로그아웃 후 아이디·비밀번호로 다시 로그인하면 새로�
   const request = page.waitForRequest(req => new URL(req.url()).pathname === '/api/auth/login' && req.method() === 'POST');
   await page.getByRole('button', { name: '로그인' }).click();
   expect((await request).postDataJSON()).toEqual({ username: account.username, password: account.password });
-  await expect(page.getByRole('heading', { name: '내 메일 보관함', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '메일 목록', exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByText(account.username, { exact: true })).toBeVisible();
 });
@@ -74,6 +132,7 @@ test('로그아웃 후 아이디·비밀번호로 다시 로그인하면 새로�
 test('보관함에서 링크를 저장하고 완료 상태를 유지하며 삭제를 취소하거나 확정한다', async ({ page, baseURL }) => {
   await register(page, baseURL);
   await page.goto('/');
+  await openSavedLinks(page);
   await expect(page.getByText('아직 저장한 링크가 없어요.')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   const title = '다시 볼 메일';
@@ -88,6 +147,7 @@ test('보관함에서 링크를 저장하고 완료 상태를 유지하며 삭�
   await checkbox.click();
   await expect(page.getByText('확인 완료로 표시했어요.')).toBeVisible();
   await page.reload();
+  await openSavedLinks(page);
   await expect(checkbox).toBeChecked();
   const remove = page.getByRole('button', { name: title + ' 삭제' });
   await remove.click();
@@ -97,12 +157,14 @@ test('보관함에서 링크를 저장하고 완료 상태를 유지하며 삭�
   await page.getByRole('button', { name: '삭제 확인' }).click();
   await expect(link).toHaveCount(0);
   await page.reload();
+  await openSavedLinks(page);
   await expect(page.getByText('아직 저장한 링크가 없어요.')).toBeVisible();
 });
 
 test('보관함 사용 중 세션이 만료되면 로그인 안내와 공개 홈을 표시한다', async ({ page, context, baseURL }) => {
   await register(page, baseURL);
   await page.goto('/');
+  await openSavedLinks(page);
   await expect(page.getByText('아직 저장한 링크가 없어요.')).toBeVisible();
   await context.clearCookies();
   await page.getByLabel('메일 제목').fill('세션 만료 확인');
@@ -110,5 +172,6 @@ test('보관함 사용 중 세션이 만료되면 로그인 안내와 공개 홈
   await page.getByRole('button', { name: '링크 저장' }).click();
   await expect(page.getByText('로그인 시간이 만료됐어요. 다시 로그인해 주세요.')).toBeVisible();
   await expect(page.getByRole('heading', { name: '내 메일 보관함', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '메일 목록', exact: true })).toHaveCount(0);
   await expect(page.getByRole('link', { name: '로그인', exact: true })).toBeVisible();
 });

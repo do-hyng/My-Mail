@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import Brand from "../components/Brand";
-import SavedMail from "../components/SavedMail";
+import Mailbox from "../components/Mailbox";
 import "./home.css";
 
 const features = [
@@ -103,7 +103,7 @@ export default function Home() {
         <div className="home-wrap home-header-inner">
           <Brand />
           <nav className="home-nav" aria-label="주 메뉴">
-            <a href={user ? "#saved-mail" : "#service"}>{user ? "내 보관함" : "서비스 소개"}</a>
+            {user ? <span className="home-user">{user.username}</span> : <a href="#service">서비스 소개</a>}
             {user ? (
               <button className="header-action" type="button" disabled={loggingOut} onClick={logout}>
                 {loggingOut ? "로그아웃 중…" : "로그아웃"}
@@ -114,27 +114,27 @@ export default function Home() {
       </header>
 
       <main className="home-wrap" id="home-main">
-        <section className={user ? "home-hero home-hero-member" : "home-hero"} aria-labelledby="hero-title">
+        {user ? <>
+          <p className="home-notice home-notice-member" role="status">{notice}</p>
+          <Mailbox key={user.username} username={user.username} onSessionExpired={sessionExpired} />
+        </> : <>
+        <section className="home-hero" aria-labelledby="hero-title">
           <div className="hero-copy">
-            <h1 id="hero-title">{user ? <>나의 메일 홈<span>.</span></> : <>흩어진 메일을<br />한곳에<span>.</span></>}</h1>
+            <h1 id="hero-title">흩어진 메일을<br />한곳에<span>.</span></h1>
             <p className="hero-description">
-              {user ? <><strong>{user.username}</strong> 계정으로 로그인했어요.</> :
-                <>Gmail, 네이버, 카카오메일까지.<br />다시 볼 메일의 링크를 나만의 보관함에 모아 두세요.</>}
+              Gmail, 네이버, 카카오메일까지.<br />다시 볼 메일의 링크를 나만의 보관함에 모아 두세요.
             </p>
             <div className="hero-actions">
-              {user ?
-                <a className="hero-primary" href="#saved-mail">보관함으로 이동 <span aria-hidden="true">↓</span></a> :
-                <Link className="hero-primary" href="/signup">My Mail 시작하기 <span aria-hidden="true">→</span></Link>}
-              {!user && <a className="hero-secondary" href="#service">기능 둘러보기 <span aria-hidden="true">↓</span></a>}
+              <Link className="hero-primary" href="/signup">My Mail 시작하기 <span aria-hidden="true">→</span></Link>
+              <a className="hero-secondary" href="#service">기능 둘러보기 <span aria-hidden="true">↓</span></a>
             </div>
             <p className="home-notice" role="status">
               {notice || (sessionStatus === "error" ? "로그인 상태를 확인하지 못했어요. 페이지를 새로고침해 주세요." : "")}
             </p>
           </div>
-          {!user && <EnvelopeArt />}
+          <EnvelopeArt />
         </section>
 
-        {user ? <SavedMail key={user.username} onSessionExpired={sessionExpired} /> :
           <section className="home-service" id="service" aria-labelledby="service-title">
           <div className="service-heading">
             <h2 id="service-title">내 메일 보관함 사용법</h2>
@@ -148,7 +148,8 @@ export default function Home() {
               </article>
             ))}
           </div>
-          </section>}
+          </section>
+        </>}
       </main>
       <footer className="home-footer"><div className="home-wrap"><span>My Mail</span><span>© My Mail</span></div></footer>
     </div>
