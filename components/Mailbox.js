@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import ConnectAccount from "./ConnectAccount";
+import ProviderIcon from "./ProviderIcon";
 import SavedMail from "./SavedMail";
 import { FOLDERS, PREVIEW_ACCOUNTS, findAccount, findFolder, folderMessages, mailDate, unreadCount } from "../lib/mailbox-preview";
 import "./Mailbox.css";
 
 const SAVED = "saved";
+const CONNECT = "connect";
 
 function correspondent(message) {
   if (message.folder === "self") return "나에게";
@@ -61,7 +64,8 @@ export default function Mailbox({ username, onSessionExpired }) {
   const [collapsed, setCollapsed] = useState(() => new Set());
   const [navOpen, setNavOpen] = useState(false);
   const savedSelected = selection.account === SAVED;
-  const currentLabel = savedSelected ? "링크 보관함, 저장한 링크" :
+  const connectSelected = selection.account === CONNECT;
+  const currentLabel = savedSelected ? "링크 보관함, 저장한 링크" : connectSelected ? "메일 계정 추가" :
     findAccount(selection.account).provider + ", " + findFolder(selection.folder).name;
 
   function select(account, folder) {
@@ -109,7 +113,7 @@ export default function Mailbox({ username, onSessionExpired }) {
               return (
                 <li key={account.id} className="mailbox-account">
                   <button type="button" className="account-toggle" aria-expanded={open} aria-controls={"folders-" + account.id} onClick={() => toggleAccount(account.id)}>
-                    <span className={"account-mark mark-" + account.id} aria-hidden="true">{account.mark}</span>
+                    <ProviderIcon provider={account.id} />
                     <span className="account-name"><strong>{account.provider} 예시</strong><small>{account.address}</small></span>
                     <span className="account-chevron" aria-hidden="true" />
                   </button>
@@ -122,6 +126,12 @@ export default function Mailbox({ username, onSessionExpired }) {
               );
             })}
             <li className="mailbox-account">
+              <button type="button" className="account-toggle account-add" aria-current={connectSelected ? "true" : undefined} onClick={() => select(CONNECT, CONNECT)}>
+                <span className="account-mark mark-add" aria-hidden="true">+</span>
+                <span className="account-name"><strong>메일 계정 추가</strong><small>Gmail, 네이버, 카카오, 다음</small></span>
+              </button>
+            </li>
+            <li className="mailbox-account">
               <div className="account-toggle account-static">
                 <span className="account-mark mark-archive" aria-hidden="true"><img src="/mm.png" alt="" /></span>
                 <span className="account-name"><strong>링크 보관함</strong><small>내가 저장한 메일 링크</small></span>
@@ -133,7 +143,7 @@ export default function Mailbox({ username, onSessionExpired }) {
           </ul>
         </nav>
         <div className="mailbox-pane">
-          {savedSelected ? <SavedMail onSessionExpired={onSessionExpired} /> :
+          {savedSelected ? <SavedMail onSessionExpired={onSessionExpired} /> : connectSelected ? <ConnectAccount /> :
             <MailList accountId={selection.account} folderId={selection.folder} />}
         </div>
       </div>

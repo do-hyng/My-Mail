@@ -1,0 +1,101 @@
+/* Add-account screen inside the mailbox pane. The one expressive element is the dashed wire
+   between My Mail and the chosen service: it stays dashed because no account is connected yet. */
+.connect { padding-bottom: 8px; }
+.connect h2 { margin: 0; font-size: clamp(22px, 2vw, 28px); line-height: 1.3; font-weight: 720; letter-spacing: -.06em; }
+.connect h3 { margin: 0 0 12px; font-size: 1.02rem; line-height: 1.4; font-weight: 720; letter-spacing: -.045em; }
+.connect-intro { margin: 6px 0 0; max-width: 60ch; color: var(--home-muted); font-size: .9rem; line-height: 1.7; letter-spacing: -.02em; }
+
+/* Service picker: one strip of native radios; the 1px gap over the line color draws the dividers. */
+.connect-services {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px;
+  min-width: 0; margin: 22px 0 0; padding: 0; border: 1px solid var(--home-line); border-radius: 10px;
+  overflow: hidden; background: var(--home-line);
+}
+.connect-service {
+  position: relative; display: grid; grid-template-columns: 28px minmax(0, 1fr); align-items: center; gap: 11px;
+  min-height: 64px; padding: 12px 14px; background: var(--surface); cursor: pointer;
+}
+.connect-service input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.connect-service:hover { background: var(--row-hover); }
+.connect-service:has(:checked) { background: var(--row-hover); box-shadow: inset 0 -3px 0 var(--home-ink); }
+.connect-service:has(:focus-visible) { outline: 3px solid #976134; outline-offset: -4px; }
+.connect-service-name { display: grid; min-width: 0; line-height: 1.35; }
+.connect-service-name strong { font-size: .93rem; font-weight: 600; letter-spacing: -.035em; color: var(--home-muted); }
+.connect-service:has(:checked) .connect-service-name strong { font-weight: 750; color: var(--home-ink); }
+.connect-service-name small { color: var(--home-muted); font-size: .74rem; overflow-wrap: anywhere; }
+
+/* My Mail ─ ─ method ─ ─ service */
+.connect-route {
+  display: grid; grid-template-columns: auto minmax(64px, 1fr) auto; align-items: center; gap: 14px;
+  margin-top: 22px; padding: 18px 2px 20px; border-bottom: 1px solid var(--home-ink);
+}
+.route-end { display: flex; align-items: center; gap: 9px; font-size: .92rem; font-weight: 700; letter-spacing: -.04em; white-space: nowrap; }
+.route-link { display: grid; justify-items: center; gap: 7px; min-width: 0; }
+.route-method { max-width: 100%; overflow: hidden; color: var(--home-ink); font-size: .82rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.route-wire { position: relative; width: 100%; border-top: 2px dashed var(--tree-line); }
+.route-wire::before, .route-wire::after {
+  content: ""; position: absolute; top: -5px; width: 8px; height: 8px; border: 2px solid var(--tree-line); border-radius: 50%; background: var(--surface);
+}
+.route-wire::before { left: -4px; }
+.route-wire::after { right: -4px; }
+.route-state { color: var(--home-muted); font-size: .76rem; }
+
+.connect-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr); gap: 28px clamp(24px, 3vw, 44px); margin-top: 24px; }
+.connect-how, .connect-features { min-width: 0; }
+
+.connect-steps { margin: 0; padding: 0; list-style: none; counter-reset: connect-step; }
+.connect-steps li {
+  position: relative; min-height: 26px; padding: 2px 0 0 38px; counter-increment: connect-step;
+  font-size: .9rem; line-height: 1.65; letter-spacing: -.025em; overflow-wrap: anywhere;
+}
+.connect-steps li + li { margin-top: 10px; }
+.connect-steps li::before {
+  content: counter(connect-step); position: absolute; left: 0; top: 1px; display: grid; place-items: center;
+  width: 26px; height: 26px; border: 1.5px solid var(--home-ink); border-radius: 50%;
+  font-size: .78rem; font-weight: 750; font-variant-numeric: tabular-nums;
+}
+.connect-aside { margin: 16px 0 0; padding: 12px 14px; border-radius: 8px; background: var(--row-hover); font-size: .85rem; line-height: 1.6; }
+.connect-servers { display: grid; gap: 8px; margin: 16px 0 0; padding: 12px 14px; border-radius: 8px; background: var(--row-hover); }
+.connect-servers div { display: grid; gap: 1px; }
+.connect-servers dt { color: var(--home-muted); font-size: .76rem; }
+.connect-servers dd { margin: 0; font-size: .86rem; font-weight: 650; overflow-wrap: anywhere; }
+
+.connect-form { margin-top: 20px; }
+.connect-fields { margin: 0; padding: 0; border: 0; min-width: 0; }
+.connect-fields label { display: block; margin: 12px 0 6px; font-size: .86rem; font-weight: 650; }
+.connect-fields label:first-of-type { margin-top: 0; }
+.connect-fields input {
+  display: block; width: 100%; min-height: 44px; padding: 10px 13px; border: 1px solid #c8cfc3; border-radius: 6px;
+  color: var(--home-ink); background: #f6f7f3; font: inherit; font-size: 1rem;
+}
+.connect-fields input::placeholder { color: #7a857d; }
+.connect-fields input:disabled { cursor: not-allowed; }
+.connect-hint { margin: 6px 0 0; color: var(--home-muted); font-size: .8rem; line-height: 1.5; }
+
+.mailbox .connect-button {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; min-height: 46px; margin-top: 16px; padding: 10px 16px; border: 0; border-radius: 7px;
+  color: #fff; background: var(--home-ink); font-weight: 650; letter-spacing: -.03em;
+}
+.mailbox .connect-button.is-oauth { border: 1px solid #a7b3a5; color: var(--home-ink); background: var(--surface); }
+.mailbox .connect-button:disabled { opacity: .5; cursor: not-allowed; }
+.connect-button .account-mark { width: 24px; height: 24px; }
+.connect-pending { margin: 10px 0 0; color: var(--home-muted); font-size: .82rem; line-height: 1.55; }
+
+.connect-features dl { margin: 0; border-top: 1px solid var(--home-line); }
+.connect-features dl > div {
+  display: grid; grid-template-columns: 4.2rem minmax(0, 1fr); gap: 12px;
+  padding: 11px 0; border-bottom: 1px solid var(--home-line);
+}
+.connect-features dt { font-size: .86rem; font-weight: 750; letter-spacing: -.03em; line-height: 1.6; }
+.connect-features dd { margin: 0; font-size: .88rem; line-height: 1.6; letter-spacing: -.025em; overflow-wrap: anywhere; }
+
+@container (max-width: 700px) {
+  .connect-services { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .connect-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@container (max-width: 420px) {
+  .connect-service { padding: 10px 11px; gap: 9px; }
+  .connect-route { gap: 10px; }
+  .route-end > span:not(.account-mark) { display: none; }
+}
