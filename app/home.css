@@ -27,6 +27,8 @@
 .home-nav .header-action:hover { background: #e7ebdf; }
 .home-nav .header-action:disabled { cursor: progress; opacity: .7; }
 .header-action span { font-size: 1rem; line-height: 1; }
+.home-user { max-width: 16ch; overflow: hidden; color: var(--home-muted); text-overflow: ellipsis; white-space: nowrap; }
+.home-notice.home-notice-member { margin: 16px 0 0; }
 .home-hero {
   display: grid; grid-template-columns: minmax(0, .93fr) minmax(0, 1.07fr);
   align-items: center; gap: clamp(22px, 4.7vw, 74px); padding: clamp(40px, 5.3vw, 79px) 0;
@@ -167,6 +169,7 @@
 }
 @media (max-width: 380px) {
   .home-nav { gap: 10px; white-space: nowrap; }
+  .home-user { max-width: 9ch; }
   .home-header-inner { gap: 8px; }
   .home-nav .header-action { gap: 5px; padding-inline: 8px; }
   .hero-actions { gap: 12px; }
