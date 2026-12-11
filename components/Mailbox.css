@@ -34,10 +34,17 @@
   display: grid; place-items: center; width: 28px; height: 28px; border-radius: 7px;
   font-size: .82rem; font-weight: 800; letter-spacing: -.02em;
 }
-.mark-gmail { color: #985d44; background: #f0e3dc; }
-.mark-naver { color: #355747; background: #e6ecde; }
-.mark-kakao { color: #8c5e3c; background: #f0e4d3; }
+/* Service icons: tiles in each service's color; light tiles get an inset edge so they hold on white. */
+.provider-icon svg { display: block; width: 78%; height: 78%; }
+.provider-gmail { background: #fff; box-shadow: inset 0 0 0 1px #d9d4cf; }
+.provider-naver { background: #03a94d; }
+.provider-kakao { background: #fee500; box-shadow: inset 0 0 0 1px #e5cf00; }
+.provider-daum { background: #3a6fe0; }
 .mark-archive { background: #fff; border: 1px solid var(--home-line); }
+.mark-add { border: 1.5px dashed #9fae9e; color: var(--home-ink); font-size: 1.1rem; font-weight: 500; }
+.mailbox .account-add { margin-top: 2px; }
+.mailbox .account-add[aria-current] { background: var(--row-hover); box-shadow: inset 3px 0 0 var(--home-ink); }
+.mailbox .account-add[aria-current] .mark-add { border-style: solid; border-color: var(--home-ink); }
 .mark-archive img { width: 20px; height: auto; }
 .account-name { display: grid; min-width: 0; line-height: 1.3; }
 .account-name strong { font-size: .95rem; font-weight: 700; letter-spacing: -.035em; }

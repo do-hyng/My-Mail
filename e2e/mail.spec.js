@@ -108,6 +108,61 @@ test('가입 후 메일 목록은 계정별 메일함 트리와 선택한 메일
   await expect(accountTree(page, 'Gmail').locator('.mailbox-folders')).toBeHidden();
 });
 
+test('메일 계정 추가 화면은 서비스별 연결 방법과 기능을 보여 주고 아직 연결하지 않는다', async ({ page, baseURL }) => {
+  await register(page, baseURL);
+  await page.goto('/');
+  await openMailboxNav(page);
+  await expect(page.locator('.mailbox-nav .provider-icon svg')).toHaveCount(3);
+  const writes = [];
+  page.on('request', (request) => {
+    if (request.method() !== 'GET') writes.push(request.method() + ' ' + new URL(request.url()).pathname);
+  });
+
+  const add = page.getByRole('button', { name: /^메일 계정 추가/ });
+  await add.click();
+  const screen = page.locator('.connect');
+  await expect(screen.getByRole('heading', { name: '메일 계정 추가', exact: true })).toBeVisible();
+  await expect(screen.getByRole('radio')).toHaveCount(4);
+  await expect(screen.locator('.connect-service')).toHaveText([/^Gmail@gmail\.com$/, /^네이버 메일@naver\.com$/, /^카카오메일@kakao\.com$/, /^다음 메일@daum\.net, @hanmail\.net$/]);
+  await expect(screen.locator('.connect-service .provider-icon svg')).toHaveCount(4);
+  await expect(screen.getByRole('radio', { name: /^Gmail/ })).toBeChecked();
+  const google = screen.getByRole('button', { name: 'Google 계정으로 연결' });
+  await expect(google).toBeDisabled();
+  await expect(google).toHaveAccessibleDescription('계정 연결은 아직 준비 중이에요. 지금은 연결 방법만 확인할 수 있어요.');
+  await expect(screen.getByText('Google 비밀번호는 Google 화면에만 입력해요. My Mail은 비밀번호를 받지 않아요.')).toBeVisible();
+  await expect(screen.locator('input[type="password"]')).toHaveCount(0);
+  await expect(screen.getByRole('heading', { name: '연동 후 제공할 예정인 기능' })).toBeVisible();
+  await expect(screen.getByText('Gmail 푸시 알림과 주기적 확인으로 새 메일 반영')).toBeVisible();
+  await expect(screen.getByText('연결 전', { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+
+  await screen.getByRole('radio', { name: /^네이버 메일/ }).check();
+  await expect(screen.getByRole('button', { name: '네이버 메일 연결' })).toBeDisabled();
+  await expect(screen.getByLabel('메일 주소')).toBeDisabled();
+  await expect(screen.getByLabel('메일 주소')).toHaveAttribute('placeholder', '아이디@naver.com');
+  await expect(screen.getByLabel('애플리케이션 비밀번호', { exact: true })).toBeDisabled();
+  await expect(screen.getByLabel('애플리케이션 비밀번호', { exact: true })).toHaveAccessibleDescription('2단계 인증과 애플리케이션 비밀번호가 필요해요. 계정 로그인 비밀번호는 사용하지 않아요.');
+  await expect(screen.getByText('imap.naver.com, 포트 993, SSL')).toBeVisible();
+  await expect(screen.getByText('smtp.naver.com, 포트 587, TLS')).toBeVisible();
+  await expect(screen.getByText(/애플리케이션 비밀번호를 만들어요/)).toBeVisible();
+
+  await screen.getByRole('radio', { name: /^다음 메일/ }).check();
+  await expect(screen.getByRole('button', { name: '다음 메일 연결' })).toBeDisabled();
+  await expect(screen.getByLabel('앱 비밀번호', { exact: true })).toBeDisabled();
+  await expect(screen.getByText('imap.daum.net, 포트 993, SSL')).toBeVisible();
+  await screen.getByRole('radio', { name: /^카카오메일/ }).check();
+  await expect(screen.getByLabel('앱 비밀번호', { exact: true })).toBeDisabled();
+  await expect(screen.getByText('smtp.kakao.com, 포트 465, SSL')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  expect(writes).toEqual([]);
+
+  await openMailboxNav(page);
+  await expect(add).toHaveAttribute('aria-current', 'true');
+  await accountTree(page, 'Gmail').getByRole('button', { name: '보낸메일함', exact: true }).click();
+  await expect(page.locator('.mail-pane').getByRole('heading', { name: '보낸메일함', exact: true })).toBeVisible();
+  await expect(screen).toHaveCount(0);
+});
+
 test('로그아웃 후 아이디·비밀번호로 다시 로그인하면 새로고침해도 세션이 유지된다', async ({ page, baseURL }) => {
   const account = await register(page, baseURL);
   await page.goto('/');
